@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #000; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+#c { display: block; width: 100vw; height: 100vh; cursor: grab; }
+#c:active { cursor: grabbing; }
+#topbar { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 8px; }
+#sw { display: flex; align-items: center; background: rgba(255,255,255,0.13); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.22); border-radius: 28px; padding: 9px 16px; width: 300px; transition: all 0.3s; }
+#sw:focus-within { background: rgba(255,255,255,0.18); border-color: rgba(80,170,255,0.7); box-shadow: 0 0 18px rgba(80,170,255,0.3); width: 360px; }
+#si { background: none; border: none; outline: none; color: #fff; font-size: 14px; width: 100%; }
+#si::placeholder { color: rgba(255,255,255,0.4); }
+#sb { background: linear-gradient(135deg,#3a8eff,#005fcc); border: none; border-radius: 18px; padding: 9px 18px; color: #fff; font-size: 13px; cursor: pointer; font-weight: 700; }
+#sug { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: rgba(8,13,28,0.97); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; width: 380px; z-index: 200; overflow: hidden; box-shadow: 0 8px 28px rgba(0,0,0,0.7); display: none; }
+.si2 { padding: 11px 16px; color: #ccc; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.si2:hover { background: rgba(58,142,255,0.18); color: #fff; }
+.nm { font-weight: 600; } .ct { font-size: 11px; color: rgba(255,255,255,0.4); }
+#ic { position: fixed; bottom: 26px; left: 26px; background: rgba(8,13,28,0.92); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 15px 18px; color: #fff; min-width: 200px; display: none; z-index: 100; }
+#ic h3 { font-size: 15px; color: #4a9eff; margin-bottom: 3px; }
+#ic p { font-size: 12px; color: rgba(255,255,255,0.5); }
+#ico { font-size: 11px; color: rgba(255,255,255,0.28); margin-top: 6px; font-family: monospace; }
+#ix { position: absolute; top: 10px; right: 13px; cursor: pointer; color: rgba(255,255,255,0.3); font-size: 15px; }
+#ctrl { position: fixed; right: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 9px; z-index: 100; }
+.cb { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.08); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.14); color: #fff; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.cb:hover { background: rgba(58,142,255,0.25); border-color: #4a9eff; }
+#layers { position: fixed; right: 20px; bottom: 26px; z-index: 100; display: flex; flex-direction: column; gap: 7px; }
+.lb { padding: 6px 12px; border-radius: 18px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); cursor: pointer; text-align: center; }
+.lb.on { background: rgba(58,142,255,0.22); border-color: rgba(58,142,255,0.65); color: #fff; }
+#ti { position: fixed; top: 20px; left: 20px; z-index: 100; color: rgba(255,255,255,0.75); font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: center; gap: 7px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #4a9eff; animation: pp 2s infinite; }
+@keyframes pp { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.6)} }
+#ld { position: fixed; inset: 0; background: radial-gradient(ellipse at center, #060d20 0%, #000 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 1s; }
+#ld h2 { color: #fff; font-size: 24px; margin-bottom: 6px; letter-spacing: 6px; font-weight: 300; }
+#ld p { color: rgba(255,255,255,0.28); font-size: 11px; letter-spacing: 3px; }
+.lr { width: 56px; height: 56px; border: 2px solid rgba(58,142,255,0.12); border-top-color: #4a9eff; border-radius: 50%; animation: sp 1s linear infinite; margin-bottom: 20px; }
+@keyframes sp { to{transform:rotate(360deg)} }
+#comp { position: fixed; left: 20px; bottom: 26px; width: 50px; height: 50px; z-index: 100; }
+</style>
+</head>
+<body>
+<div id="ld"><div class="lr"></div><h2>MY EARTH</h2><p>LOADING...</p></div>
+<canvas id="c"></canvas>
+<div id="ti"><div class="dot"></div>My Earth</div>
+<div id="topbar">
+  <div id="sw"><span style="color:rgba(255,255,255,0.6);margin-right:9px">🔍</span><input id="si" type="text" placeholder="Search any place..." autocomplete="off"/></div>
+  <button id="sb">Search</button>
+</div>
+<div id="sug"></div>
+<div id="ctrl">
+  <button class="cb" id="zi">+</button>
+  <button class="cb" id="zo">−</button>
+  <button class="cb" id="rb">⟳</button>
+  <button class="cb" id="ab">⏸</button>
+</div>
+<div id="layers">
+  <div class="lb on" id="lday" onclick="setL('day')">🌍 Day</div>
+  <div class="lb" id="lnight" onclick="setL('night')">🌙 Night</div>
+  <div class="lb" id="ltopo" onclick="setL('topo')">🗺 Topo</div>
+</div>
+<div id="ic">
+  <span id="ix" onclick="document.getElementById('ic').style.display='none'">✕</span>
+  <h3 id="in">-</h3><p id="ip">-</p><div id="ico">-</div>
+</div>
+<div id="comp">
+  <svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="23" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1.2"/><polygon points="25,6 28,23 25,28 22,23" fill="#ff3344"/><polygon points="25,44 28,27 25,22 22,27" fill="rgba(255,255,255,0.3)"/><circle cx="25" cy="25" r="3" fill="rgba(255,255,255,0.85)"/><text x="25" y="4" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="5" font-weight="bold" font-family="sans-serif">N</text></svg>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const cv=document.getElementById('c');
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));
+ren.setSize(innerWidth,innerHeight);
+const sc=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,200);
+cam.position.z=2.8;
+const tl=new THREE.TextureLoader();
+const TX={day:'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_atmos_2048.jpg',night:'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_lights_2048.png',topo:'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_normal_2048.jpg',clouds:'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_clouds_1024.png',bump:'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_normal_2048.jpg',spec:'https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_specular_2048.jpg'};
+const em=new THREE.MeshPhongMaterial({map:tl.load(TX.day),bumpMap:tl.load(TX.bump),bumpScale:0.06,specularMap:tl.load(TX.spec),specular:new THREE.Color(0x222222),shininess:12});
+const earth=new THREE.Mesh(new THREE.SphereGeometry(1,64,64),em);sc.add(earth);
+const cl=new THREE.Mesh(new THREE.SphereGeometry(1.008,64,64),new THREE.MeshPhongMaterial({map:tl.load(TX.clouds),transparent:true,opacity:0.35,depthWrite:false}));sc.add(cl);
+sc.add(new THREE.Mesh(new THREE.SphereGeometry(1.02,64,64),new THREE.MeshPhongMaterial({color:0x4488ff,transparent:true,opacity:0.07,side:THREE.FrontSide,depthWrite:false})));
+sc.add(new THREE.Mesh(new THREE.SphereGeometry(1.12,64,64),new THREE.MeshBasicMaterial({color:0x0033aa,transparent:true,opacity:0.04,side:THREE.BackSide,depthWrite:false})));
+const sv=[];for(let i=0;i<9000;i++){const r=55+Math.random()*25,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);sv.push(r*Math.sin(p)*Math.cos(t),r*Math.sin(p)*Math.sin(t),r*Math.cos(p));}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sv,3));
+sc.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:0.07})));
+const sun=new THREE.DirectionalLight(0xffeedd,1.3);sun.position.set(5,2,5);sc.add(sun);
+sc.add(new THREE.AmbientLight(0x112244,0.9));
+let mkr=null,mkrR=null;
+function llv(la,lo,r){const phi=(90-la)*Math.PI/180,th=(lo+180)*Math.PI/180;return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(th),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(th));}
+function plMk(la,lo){if(mkr)sc.remove(mkr);if(mkrR)sc.remove(mkrR);const pos=llv(la,lo,1.025);mkr=new THREE.Mesh(new THREE.SphereGeometry(0.02,16,16),new THREE.MeshBasicMaterial({color:0xff2244}));mkr.position.copy(pos);sc.add(mkr);mkrR=new THREE.Mesh(new THREE.RingGeometry(0.025,0.038,32),new THREE.MeshBasicMaterial({color:0xff2244,transparent:true,opacity:0.5,side:THREE.DoubleSide}));mkrR.position.copy(pos);mkrR.lookAt(pos.clone().multiplyScalar(2));sc.add(mkrR);}
+let ar=true;
+function flyTo(la,lo){const tx=-(la*Math.PI/180),ty=-(lo*Math.PI/180)+Math.PI;let sx=earth.rotation.x,sy=earth.rotation.y,t=0;ar=false;document.getElementById('ab').textContent='▶';const an=setInterval(()=>{t+=0.022;if(t>=1){t=1;clearInterval(an);}const e=t<0.5?2*t*t:-1+(4-2*t)*t;earth.rotation.x=sx+(tx-sx)*e;earth.rotation.y=sy+(ty-sy)*e;cl.rotation.x=earth.rotation.x;cl.rotation.y=earth.rotation.y;},16);plMk(la,lo);}
+let drag=false,px=0,py=0,vx=0,vy=0;
+cv.addEventListener('mousedown',e=>{drag=true;px=e.clientX;py=e.clientY;vx=vy=0;});
+cv.addEventListener('mousemove',e=>{if(!drag)return;const dx=e.clientX-px,dy=e.clientY-py;vx=dy*0.005;vy=dx*0.005;earth.rotation.x+=vx;earth.rotation.y+=vy;cl.rotation.x=earth.rotation.x;cl.rotation.y=earth.rotation.y;px=e.clientX;py=e.clientY;});
+cv.addEventListener('mouseup',()=>drag=false);cv.addEventListener('mouseleave',()=>drag=false);
+cv.addEventListener('touchstart',e=>{if(e.touches.length===1){drag=true;px=e.touches[0].clientX;py=e.touches[0].clientY;vx=vy=0;}});
+cv.addEventListener('touchmove',e=>{if(!drag||e.touches.length!==1)return;const dx=e.touches[0].clientX-px,dy=e.touches[0].clientY-py;vx=dy*0.005;vy=dx*0.005;earth.rotation.x+=vx;earth.rotation.y+=vy;cl.rotation.x=earth.rotation.x;cl.rotation.y=earth.rotation.y;px=e.touches[0].clientX;py=e.touches[0].clientY;e.preventDefault();},{passive:false});
+cv.addEventListener('touchend',()=>drag=false);
+cv.addEventListener('wheel',e=>{cam.position.z=Math.max(1.35,Math.min(7,cam.position.z+e.deltaY*0.002));e.preventDefault();},{passive:false});
+document.getElementById('zi').onclick=()=>cam.position.z=Math.max(1.35,cam.position.z-0.3);
+document.getElementById('zo').onclick=()=>cam.position.z=Math.min(7,cam.position.z+0.3);
+document.getElementById('rb').onclick=()=>{cam.position.z=2.8;earth.rotation.set(0,0,0);cl.rotation.set(0,0,0);if(mkr)sc.remove(mkr);if(mkrR)sc.remove(mkrR);mkr=mkrR=null;document.getElementById('ic').style.display='none';ar=true;document.getElementById('ab').textContent='⏸';};
+document.getElementById('ab').onclick=()=>{ar=!ar;document.getElementById('ab').textContent=ar?'⏸':'▶';};
+window.setL=function(l){document.querySelectorAll('.lb').forEach(b=>b.classList.remove('on'));document.getElementById('l'+l).classList.add('on');em.map=tl.load(TX[l]);em.needsUpdate=true;};
+const PL=[{n:'New York',c:'USA',la:40.7128,lo:-74.006},{n:'London',c:'UK',la:51.5074,lo:-0.1278},{n:'Paris',c:'France',la:48.8566,lo:2.3522},{n:'Tokyo',c:'Japan',la:35.6762,lo:139.6503},{n:'Sydney',c:'Australia',la:-33.8688,lo:151.2093},{n:'Dubai',c:'UAE',la:25.2048,lo:55.2708},{n:'Mumbai',c:'India',la:19.076,lo:72.8777},{n:'Delhi',c:'India',la:28.7041,lo:77.1025},{n:'Bangalore',c:'India',la:12.9716,lo:77.5946},{n:'Chennai',c:'India',la:13.0827,lo:80.2707},{n:'Kolkata',c:'India',la:22.5726,lo:88.3639},{n:'Hyderabad',c:'India',la:17.385,lo:78.4867},{n:'Pune',c:'India',la:18.5204,lo:73.8567},{n:'Ahmedabad',c:'India',la:23.0225,lo:72.5714},{n:'Cairo',c:'Egypt',la:30.0444,lo:31.2357},{n:'Rio de Janeiro',c:'Brazil',la:-22.9068,lo:-43.1729},{n:'Moscow',c:'Russia',la:55.7558,lo:37.6173},{n:'Beijing',c:'China',la:39.9042,lo:116.4074},{n:'Shanghai',c:'China',la:31.2304,lo:121.4737},{n:'Los Angeles',c:'USA',la:34.0522,lo:-118.2437},{n:'Chicago',c:'USA',la:41.8781,lo:-87.6298},{n:'Toronto',c:'Canada',la:43.6532,lo:-79.3832},{n:'Berlin',c:'Germany',la:52.52,lo:13.405},{n:'Singapore',c:'Singapore',la:1.3521,lo:103.8198},{n:'Seoul',c:'South Korea',la:37.5665,lo:126.978},{n:'Cape Town',c:'South Africa',la:-33.9249,lo:18.4241},{n:'Mexico City',c:'Mexico',la:19.4326,lo:-99.1332},{n:'Buenos Aires',c:'Argentina',la:-34.6037,lo:-58.3816},{n:'Istanbul',c:'Turkey',la:41.0082,lo:28.9784},{n:'Bangkok',c:'Thailand',la:13.7563,lo:100.5018},{n:'Jakarta',c:'Indonesia',la:-6.2088,lo:106.8456},{n:'Lagos',c:'Nigeria',la:6.5244,lo:3.3792},{n:'Nairobi',c:'Kenya',la:-1.2921,lo:36.8219},{n:'Karachi',c:'Pakistan',la:24.8607,lo:67.0011},{n:'Islamabad',c:'Pakistan',la:33.6844,lo:73.0479},{n:'Dhaka',c:'Bangladesh',la:23.8103,lo:90.4125},{n:'Lima',c:'Peru',la:-12.0464,lo:-77.0428},{n:'Riyadh',c:'Saudi Arabia',la:24.7136,lo:46.6753},{n:'Tehran',c:'Iran',la:35.6892,lo:51.389},{n:'Athens',c:'Greece',la:37.9838,lo:23.7275},{n:'Rome',c:'Italy',la:41.9028,lo:12.4964},{n:'Madrid',c:'Spain',la:40.4168,lo:-3.7038},{n:'Amsterdam',c:'Netherlands',la:52.3676,lo:4.9041},{n:'Vienna',c:'Austria',la:48.2082,lo:16.3738},{n:'Warsaw',c:'Poland',la:52.2297,lo:21.0122},{n:'Stockholm',c:'Sweden',la:59.3293,lo:18.0686},{n:'Oslo',c:'Norway',la:59.9139,lo:10.7522},{n:'Lisbon',c:'Portugal',la:38.7169,lo:-9.139},{n:'Prague',c:'Czechia',la:50.0755,lo:14.4378},{n:'Budapest',c:'Hungary',la:47.4979,lo:19.0402},{n:'Casablanca',c:'Morocco',la:33.5731,lo:-7.5898},{n:'Accra',c:'Ghana',la:5.6037,lo:-0.187},{n:'Addis Ababa',c:'Ethiopia',la:9.0335,lo:38.7325},{n:'Colombo',c:'Sri Lanka',la:6.9271,lo:79.8612},{n:'Kathmandu',c:'Nepal',la:27.7172,lo:85.324},{n:'Hanoi',c:'Vietnam',la:21.0285,lo:105.8542},{n:'Ho Chi Minh City',c:'Vietnam',la:10.8231,lo:106.6297},{n:'Manila',c:'Philippines',la:14.5995,lo:120.9842},{n:'Kuala Lumpur',c:'Malaysia',la:3.139,lo:101.6869},{n:'Taipei',c:'Taiwan',la:25.0329,lo:121.5654},{n:'Auckland',c:'New Zealand',la:-36.8485,lo:174.7633},{n:'Santiago',c:'Chile',la:-33.4489,lo:-70.6693},{n:'Bogota',c:'Colombia',la:4.711,lo:-74.0721},{n:'San Francisco',c:'USA',la:37.7749,lo:-122.4194},{n:'Seattle',c:'USA',la:47.6062,lo:-122.3321},{n:'Vancouver',c:'Canada',la:49.2827,lo:-123.1207},{n:'Dublin',c:'Ireland',la:53.3498,lo:-6.2603},{n:'Copenhagen',c:'Denmark',la:55.6761,lo:12.5683},{n:'Johannesburg',c:'South Africa',la:-26.2041,lo:28.0473},{n:'Tashkent',c:'Uzbekistan',la:41.2995,lo:69.2401},{n:'Kabul',c:'Afghanistan',la:34.5553,lo:69.2075},{n:'Perth',c:'Australia',la:-31.9505,lo:115.8605},{n:'Melbourne',c:'Australia',la:-37.8136,lo:144.9631},{n:'Sao Paulo',c:'Brazil',la:-23.5505,lo:-46.6333},{n:'Honolulu',c:'USA',la:21.3069,lo:-157.8583},{n:'Reykjavik',c:'Iceland',la:64.1355,lo:-21.8954}];
+function srch(q){if(!q.trim())return[];const lq=q.toLowerCase();return PL.filter(p=>p.n.toLowerCase().includes(lq)||p.c.toLowerCase().includes(lq)).slice(0,7);}
+const inp=document.getElementById('si'),sb2=document.getElementById('sug');
+inp.addEventListener('input',()=>{const r=srch(inp.value);if(!r.length||!inp.value){sb2.style.display='none';return;}sb2.innerHTML=r.map(p=>`<div class="si2" onclick="go(${p.la},${p.lo},'${p.n.replace(/'/g,"\\'")}','${p.c}')"><span>📍</span><div><div class="nm">${p.n}</div><div class="ct">${p.c}</div></div></div>`).join('');sb2.style.display='block';});
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=srch(inp.value);if(r.length)go(r[0].la,r[0].lo,r[0].n,r[0].c);}if(e.key==='Escape')sb2.style.display='none';});
+document.getElementById('sb').onclick=()=>{const r=srch(inp.value);if(r.length)go(r[0].la,r[0].lo,r[0].n,r[0].c);};
+document.addEventListener('click',e=>{if(!e.target.closest('#topbar')&&!e.target.closest('#sug'))sb2.style.display='none';});
+window.go=function(la,lo,name,country){sb2.style.display='none';inp.value=name;flyTo(la,lo);document.getElementById('in').textContent=name;document.getElementById('ip').textContent=country;document.getElementById('ico').textContent=la.toFixed(4)+'° N  '+lo.toFixed(4)+'° E';document.getElementById('ic').style.display='block';};
+function animate(){requestAnimationFrame(animate);if(!drag){if(ar){earth.rotation.y+=0.0012;cl.rotation.y+=0.0015;}else{vx*=0.93;vy*=0.93;earth.rotation.x+=vx;earth.rotation.y+=vy;cl.rotation.x=earth.rotation.x;cl.rotation.y=earth.rotation.y;}}if(mkrR){const s=1+0.28*Math.sin(Date.now()*0.004);mkrR.scale.set(s,s,s);}ren.render(sc,cam);}
+animate();
+setTimeout(()=>{const l=document.getElementById('ld');l.style.opacity='0';setTimeout(()=>l.style.display='none',900);},1400);
+window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
